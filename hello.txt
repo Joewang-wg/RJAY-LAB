@@ -1,0 +1,5 @@
+Hello from ChatGPT!
+
+Repository: RJAY-LAB
+Purpose: shared workspace for the R.Jay research project.
+Created: 2026-12-20
