@@ -112,7 +112,7 @@ def neural_model(kind, n_features):
 
 def main():
     df = load_data()
-    df = df.dropna(subset=["ma3", "target"]).reset_index(drop=True)
+    df = df.dropna(subset=["ma3"]).reset_index(drop=True)
     # Use a fixed, chronological annual walk-forward: train only on dates before
     # each test year; fit scalers and models anew for each year.
     test_years = list(range(2010, int(df.Date.dt.year.max()) + 1))
@@ -130,11 +130,21 @@ def main():
         scaler = StandardScaler()
         Xtr = scaler.fit_transform(imputer.fit_transform(X_train_raw))
         Xte = scaler.transform(imputer.transform(X_test_raw))
-        valid = np.isfinite(y_train)
+        # A training label is usable only if its outcome date is still before
+        # the test year. This masks the prior-year row whose target uses the
+        # first test-year close.
+        train_next_year = df["Date"].shift(-1).loc[train.index].dt.year.to_numpy()
+        valid = np.isfinite(y_train) & (train_next_year < year)
         Xtr, ytr = Xtr[valid], y_train[valid]
 
-        # The zero-change baseline means tomorrow's MA3 equals today's MA3.
-        predictions = {"Naive_MA3_persistence": np.zeros(len(test))}
+        # Two transparent baselines:
+        # (1) tomorrow's MA3 equals today's MA3;
+        # (2) tomorrow's close equals today's close, then reconstruct MA3.
+        close_persistence = (test["Close"].to_numpy() - df.loc[test.index - 2, "Close"].to_numpy()) / (3.0 * test["Close"].to_numpy())
+        predictions = {
+            "Naive_MA3_persistence": np.zeros(len(test)),
+            "Close_persistence": close_persistence,
+        }
         models = {
             "Ridge": make_pipeline(Ridge(alpha=10.0)),
             "RandomForest": RandomForestRegressor(n_estimators=300, max_depth=8, min_samples_leaf=8, n_jobs=-1, random_state=SEED),
@@ -160,6 +170,9 @@ def main():
             Xscaled_all = scaler.transform(Ximp_all)
             yall = np.concatenate([y_train, y_test])
             split = len(train)
+            # Prevent the final training sequence label from using the first
+            # test-year close through the shifted next-session target.
+            yall[split - 1] = np.nan
             seqX, seqY, seqIdx = build_sequences(Xscaled_all, yall, 20)
             trmask = seqIdx < split
             temask = seqIdx >= split
@@ -181,6 +194,9 @@ def main():
 
         for model_name, pred in predictions.items():
             for j, (_, row) in enumerate(test.iterrows()):
+                # No realized next-session OHLC exists for the final data row.
+                if row.name + 1 >= len(df):
+                    continue
                 if j >= len(pred) or not np.isfinite(pred[j]):
                     continue
                 predicted_ma3 = row["ma3"] + pred[j] * row["Close"]
@@ -215,7 +231,26 @@ def main():
             mean_price_distance=("one_price_distance_to_range","mean")
         ).reset_index().sort_values(["range_contains_rate","ma3_mae"], ascending=[False, True])
         summary.to_csv(OUT / "model_summary.csv", index=False)
+        yearly = result.groupby(["model", "test_year"]).agg(
+            n=("date", "count"),
+            ma3_mae=("ma3_abs_error", "mean"),
+            range_contains_rate=("price_range_contains", "mean"),
+            trend_direction_accuracy=("trend_direction_correct", "mean"),
+            mean_price_distance=("one_price_distance_to_range", "mean")
+        ).reset_index()
+        yearly.to_csv(OUT / "yearly_summary.csv", index=False)
+        (OUT / "evaluation_notes.txt").write_text(
+            "Target: next-session MA3 change, scaled by current close.\\n"
+            "One price is reconstructed from predicted MA3.\\n"
+            "Close_persistence baseline assumes next close equals current close.\\n"
+            "Training rows are excluded if their next-session target date falls in the test year.\\n"
+            "The final row with no realized next-session OHLC is excluded from scoring.\\n"
+            "price_range_contains means the predicted price lies between next-session Low and High; "
+            "it does not prove an intraday trade or executable fill.\\n",
+            encoding="utf-8"
+        )
         print(summary.to_string(index=False), flush=True)
+        print("\\nYEARLY SUMMARY\\n", yearly.to_string(index=False), flush=True)
     else:
         raise RuntimeError("No predictions were generated.")
 
