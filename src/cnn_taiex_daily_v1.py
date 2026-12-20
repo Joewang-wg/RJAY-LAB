@@ -107,8 +107,8 @@ def write_json(path,obj):
     Path(path).write_text(json.dumps(obj,ensure_ascii=False,indent=2,default=str)+"\n",encoding="utf-8")
 
 def train(a):
-    import tensorflow as tf
     set_seeds(a.seed)
+    import tensorflow as tf
     df=load_frame(a.data); X_all,rec=make_windows(df,a.window)
     known=rec["actual_up"].notna().to_numpy()
     tr=np.flatnonzero(mask_dates(rec,a.train_start,a.train_end) & known)
