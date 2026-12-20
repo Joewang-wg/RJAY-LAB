@@ -35,7 +35,7 @@ def run_variant(name, features, args, root):
     later = np.flatnonzero(base.mask_dates(rec,args.later_start,args.later_end))
     if len(tr)<100 or not len(te):
         raise ValueError(f"{name}: insufficient samples train={len(tr)} test={len(te)}")
-    if np.intersect1d(tr,te).size or rec.loc[tr,"date"].max()>=rec.loc[te,"date'].min():
+    if np.intersect1d(tr,te).size or rec.loc[tr,"date"].max()>=rec.loc[te,"date"].min():
         raise ValueError(f"{name}: test period must follow training period")
 
     nv=max(1,int(round(len(tr)*args.validation_fraction)))
