@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile research scripts
-        run: python -m py_compile src/cnn_taiex_daily_v1.py
+        run: python -m py_compile src/cnn_taiex_daily_v2.py
