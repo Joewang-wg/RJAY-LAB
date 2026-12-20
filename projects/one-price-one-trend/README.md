@@ -54,17 +54,19 @@ S_{t+1}=\widehat{MA3}_{t+1}-MA3_t
 
 所有模型預測同一個目標：明日 MA3（再反推出一價），並由預測 MA3 與今日 MA3 算出一勢。第一輪候選：
 
-1. 簡單基準：昨日 MA3 延續／歷史平均變化。
-2. ARIMA。
-3. GARCH / GJR-GARCH（搭配條件均值模型）。
-4. Random Forest。
-5. XGBoost。
-6. CNN 1D。
-7. LSTM。
-8. TCN。
-9. Transformer encoder。
+第一批實際執行的模型／基準：
+1. MA3 持平基準（預測 MA3 不變）。
+2. Ridge 線性模型。
+3. Random Forest。
+4. Extra Trees。
+5. HistGradientBoosting。
+6. XGBoost。
+7. CNN 1D。
+8. LSTM。
+9. TCN。
+10. Transformer encoder。
 
-模型數量可以多，但不能為了湊數而加入沒有比較價值的近似版本。先完成上述代表性家族；若資料量、算力或驗證結果不支持，縮減而不是硬做。GRU、DeepAR、N-HiTS 暫列第二輪。
+這批先涵蓋簡單基準、線性模型、樹模型與不同神經網路家族。ARIMA、GARCH / GJR-GARCH 列為下一批傳統時間序列對照，待第一批流程穩定後加入；GRU、DeepAR、N-HiTS 暫列後續。模型數量可以多，但每個模型必須使用相同目標、時間切分與評分方式。
 
 ## 評分方式
 
