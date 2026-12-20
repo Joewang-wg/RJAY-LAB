@@ -14,7 +14,7 @@ R.Jay 的市場資料、研究程式與實驗紀錄共用工作區。
 
 ## TAIEX 日線 CNN v2
 
-程式：src/cnn_taiex_daily_v1.py
+程式：src/cnn_taiex_daily_v2.py
 
 此版本將訓練、載入預測、評估拆成三個命令。每次訓練會保存：
 - model.keras：模型結構與權重
@@ -36,7 +36,7 @@ python -m pip install pandas numpy scikit-learn tensorflow
 在專案根目錄執行：
 
 ```bash
-python src/cnn_taiex_daily_v1.py train --data data/raw/TAIEX_1980-2026_daily.csv --output models/CNN_TAIEX_2000_2004_v2 --train-start 2000-01-01 --train-end 2004-12-31 --test-start 2005-01-01 --test-end 2005-12-31 --seed 42
+python src/cnn_taiex_daily_v2.py train --data data/raw/TAIEX_1980-2026_daily.csv --output models/CNN_TAIEX_2000_2004_v2 --train-start 2000-01-01 --train-end 2004-12-31 --test-start 2005-01-01 --test-end 2005-12-31 --seed 42
 ```
 
 訓練期間最後 15% 樣本只用來選擇訓練 epoch；選好 epoch 後，程式會以固定 seed 重新初始化模型，再用完整 2000–2004 訓練資料重訓。2005 不參與訓練、標準化或 epoch 選擇。
@@ -44,7 +44,7 @@ python src/cnn_taiex_daily_v1.py train --data data/raw/TAIEX_1980-2026_daily.csv
 ### 載入已保存模型，逐筆預測
 
 ```bash
-python src/cnn_taiex_daily_v1.py predict --data data/raw/TAIEX_1980-2026_daily.csv --model-dir models/CNN_TAIEX_2000_2004_v2 --start 2006-01-01 --end 2026-12-31 --output models/CNN_TAIEX_2000_2004_v2/predictions_2006_2026.csv
+python src/cnn_taiex_daily_v2.py predict --data data/raw/TAIEX_1980-2026_daily.csv --model-dir models/CNN_TAIEX_2000_2004_v2 --start 2006-01-01 --end 2026-12-31 --output models/CNN_TAIEX_2000_2004_v2/predictions_2006_2026.csv
 ```
 
 predict 不會重新訓練。也會包含資料最後一個交易日的預測列；因為尚無下一交易日收盤價，該列 actual_up 與 next_close 會留空。
@@ -52,7 +52,7 @@ predict 不會重新訓練。也會包含資料最後一個交易日的預測列
 ### 獨立評估預測結果
 
 ```bash
-python src/cnn_taiex_daily_v1.py evaluate --predictions models/CNN_TAIEX_2000_2004_v2/predictions_test.csv --report models/CNN_TAIEX_2000_2004_v2/evaluation_test.md
+python src/cnn_taiex_daily_v2.py evaluate --predictions models/CNN_TAIEX_2000_2004_v2/predictions_test.csv --report models/CNN_TAIEX_2000_2004_v2/evaluation_test.md
 ```
 
 ## 研究紀律
