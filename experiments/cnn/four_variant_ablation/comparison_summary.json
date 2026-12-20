@@ -1,0 +1,273 @@
+[
+  {
+    "variant": "A_baseline_5",
+    "features": [
+      "close_ret",
+      "open_gap",
+      "high_range",
+      "low_range",
+      "candle_body"
+    ],
+    "train": {
+      "samples": 1262,
+      "positive_rate": 0.48019017432646594,
+      "accuracy": 0.5729001584786054,
+      "balanced_accuracy": 0.5755302664412782,
+      "precision": 0.5471167369901547,
+      "recall": 0.641914191419142,
+      "roc_auc": 0.6159341543910489,
+      "brier_score": 0.24397556483745575,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          334,
+          322
+        ],
+        [
+          217,
+          389
+        ]
+      ],
+      "predicted_up_count": 711,
+      "predicted_down_count": 551
+    },
+    "test": {
+      "samples": 247,
+      "positive_rate": 0.4939271255060729,
+      "accuracy": 0.4939271255060729,
+      "balanced_accuracy": 0.5,
+      "precision": 0.4939271255060729,
+      "recall": 1.0,
+      "roc_auc": 0.45357377049180325,
+      "brier_score": 0.2571655809879303,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          0,
+          125
+        ],
+        [
+          0,
+          122
+        ]
+      ],
+      "predicted_up_count": 247,
+      "predicted_down_count": 0
+    },
+    "train_probability_mean": 0.5023364424705505,
+    "train_probability_std": 0.03657912835478783,
+    "test_probability_mean": 0.5739210844039917,
+    "test_probability_std": 0.008806366473436356,
+    "test_probability_min": 0.5501630902290344,
+    "test_probability_max": 0.591658890247345,
+    "selected_epochs": 26,
+    "train_samples": 1262,
+    "test_samples": 247,
+    "later_samples": 5152,
+    "later_probability_mean": 0.556920051574707,
+    "later_probability_std": 0.043868403881788254
+  },
+  {
+    "variant": "B_no_high_low_range",
+    "features": [
+      "close_ret",
+      "open_gap",
+      "candle_body"
+    ],
+    "train": {
+      "samples": 1262,
+      "positive_rate": 0.48019017432646594,
+      "accuracy": 0.5206022187004754,
+      "balanced_accuracy": 0.5013281815986477,
+      "precision": 0.5294117647058824,
+      "recall": 0.01485148514851485,
+      "roc_auc": 0.5307418699186992,
+      "brier_score": 0.24934394657611847,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          648,
+          8
+        ],
+        [
+          597,
+          9
+        ]
+      ],
+      "predicted_up_count": 17,
+      "predicted_down_count": 1245
+    },
+    "test": {
+      "samples": 247,
+      "positive_rate": 0.4939271255060729,
+      "accuracy": 0.5101214574898786,
+      "balanced_accuracy": 0.5040983606557377,
+      "precision": 1.0,
+      "recall": 0.00819672131147541,
+      "roc_auc": 0.48032786885245904,
+      "brier_score": 0.25003156065940857,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          125,
+          0
+        ],
+        [
+          121,
+          1
+        ]
+      ],
+      "predicted_up_count": 1,
+      "predicted_down_count": 246
+    },
+    "train_probability_mean": 0.4887625575065613,
+    "train_probability_std": 0.008431508205831051,
+    "test_probability_mean": 0.4951666295528412,
+    "test_probability_std": 0.00211026007309556,
+    "test_probability_min": 0.490455687046051,
+    "test_probability_max": 0.5000144243240356,
+    "selected_epochs": 2,
+    "train_samples": 1262,
+    "test_samples": 247,
+    "later_samples": 5152,
+    "later_probability_mean": 0.49337881803512573,
+    "later_probability_std": 0.005873155314475298
+  },
+  {
+    "variant": "C_plus_vol30",
+    "features": [
+      "close_ret",
+      "open_gap",
+      "high_range",
+      "low_range",
+      "candle_body",
+      "vol30"
+    ],
+    "train": {
+      "samples": 1262,
+      "positive_rate": 0.48019017432646594,
+      "accuracy": 0.6030110935023771,
+      "balanced_accuracy": 0.6033617081220317,
+      "precision": 0.5824175824175825,
+      "recall": 0.6122112211221122,
+      "roc_auc": 0.6458610037833051,
+      "brier_score": 0.23497045040130615,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          390,
+          266
+        ],
+        [
+          235,
+          371
+        ]
+      ],
+      "predicted_up_count": 637,
+      "predicted_down_count": 625
+    },
+    "test": {
+      "samples": 247,
+      "positive_rate": 0.4939271255060729,
+      "accuracy": 0.4939271255060729,
+      "balanced_accuracy": 0.5,
+      "precision": 0.4939271255060729,
+      "recall": 1.0,
+      "roc_auc": 0.491344262295082,
+      "brier_score": 0.2662428915500641,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          0,
+          125
+        ],
+        [
+          0,
+          122
+        ]
+      ],
+      "predicted_up_count": 247,
+      "predicted_down_count": 0
+    },
+    "train_probability_mean": 0.47398442029953003,
+    "train_probability_std": 0.08811834454536438,
+    "test_probability_mean": 0.6137673258781433,
+    "test_probability_std": 0.03351377323269844,
+    "test_probability_min": 0.5285278558731079,
+    "test_probability_max": 0.6757475137710571,
+    "selected_epochs": 51,
+    "train_samples": 1262,
+    "test_samples": 247,
+    "later_samples": 5152,
+    "later_probability_mean": 0.5632738471031189,
+    "later_probability_std": 0.10231423377990723
+  },
+  {
+    "variant": "D_vol_normalized",
+    "features": [
+      "close_ret_n",
+      "open_gap_n",
+      "high_range_n",
+      "low_range_n",
+      "candle_body_n"
+    ],
+    "train": {
+      "samples": 1262,
+      "positive_rate": 0.48019017432646594,
+      "accuracy": 0.5594294770206022,
+      "balanced_accuracy": 0.5588625935764309,
+      "precision": 0.5409836065573771,
+      "recall": 0.5445544554455446,
+      "roc_auc": 0.5863720518393303,
+      "brier_score": 0.2448088675737381,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          376,
+          280
+        ],
+        [
+          276,
+          330
+        ]
+      ],
+      "predicted_up_count": 610,
+      "predicted_down_count": 652
+    },
+    "test": {
+      "samples": 247,
+      "positive_rate": 0.4939271255060729,
+      "accuracy": 0.4777327935222672,
+      "balanced_accuracy": 0.4786885245901639,
+      "precision": 0.4755244755244755,
+      "recall": 0.5573770491803278,
+      "roc_auc": 0.4700327868852458,
+      "brier_score": 0.2524382174015045,
+      "threshold": 0.5,
+      "confusion_matrix_actual_rows_predicted_columns": [
+        [
+          50,
+          75
+        ],
+        [
+          54,
+          68
+        ]
+      ],
+      "predicted_up_count": 143,
+      "predicted_down_count": 104
+    },
+    "train_probability_mean": 0.4836752712726593,
+    "train_probability_std": 0.0390816256403923,
+    "test_probability_mean": 0.4957783818244934,
+    "test_probability_std": 0.025451643392443657,
+    "test_probability_min": 0.428141325712204,
+    "test_probability_max": 0.5296141505241394,
+    "selected_epochs": 23,
+    "train_samples": 1262,
+    "test_samples": 247,
+    "later_samples": 5152,
+    "later_probability_mean": 0.46761083602905273,
+    "later_probability_std": 0.04692136123776436
+  }
+]
