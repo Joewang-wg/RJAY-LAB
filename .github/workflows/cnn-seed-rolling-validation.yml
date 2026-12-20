@@ -1,0 +1,50 @@
+name: CNN Multi-Seed Rolling Volatility Validation
+
+on:
+  push:
+    branches:
+      - cnn-seed-rolling-validation
+    paths:
+      - ".github/workflows/cnn-seed-rolling-validation.yml"
+      - "src/cnn_seed_rolling_validation.py"
+      - "src/cnn_taiex_ohlcv_experiment.py"
+      - "src/cnn_taiex_daily_v2.py"
+      - "data/raw/TAIEX_1980-2026_daily.csv"
+
+permissions:
+  contents: write
+
+jobs:
+  seed-rolling-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: cnn-seed-rolling-validation
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "tensorflow-cpu==2.16.2" "numpy<2" "keras==3.3.3" pandas scikit-learn
+      - name: Train multi-seed rolling-origin models
+        env:
+          TF_CPP_MIN_LOG_LEVEL: "2"
+        run: |
+          python src/cnn_seed_rolling_validation.py \
+            --data data/raw/TAIEX_1980-2026_daily.csv \
+            --output experiments/cnn/seed_rolling_validation \
+            --seeds 42,123,456,789,2026 \
+            --test-years 2005,2010,2015,2020,2025 \
+            --train-years 5 --epochs 60 --window 30 --batch-size 64
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/cnn/seed_rolling_validation
+          git commit -m "Add multi-seed rolling CNN validation results"
+          git push origin HEAD:cnn-seed-rolling-validation
