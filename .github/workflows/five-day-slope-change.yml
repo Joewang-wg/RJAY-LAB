@@ -1,4 +1,5 @@
 name: Five Day MA Slope Change - Walk Forward
+# Re-run after fixing the evaluation-notes syntax error.
 on:
   push:
     branches:
