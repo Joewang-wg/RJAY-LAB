@@ -113,6 +113,10 @@ def run_variant(name, features, args, root):
     mu,sd=base.scaler_fit(df.loc[train_rows,features].to_numpy(np.float32))
     Xtr=base.scale_x(X_all[tr],mu,sd)
     Xte=base.scale_x(X_all[te],mu,sd)
+    # Same validation inputs, now transformed with the final training-only scaler.
+    # These final-refit validation predictions are in-sample (the refit saw their labels);
+    # they are diagnostic only and must not be treated as independent validation scores.
+    Xval_final=base.scale_x(X_all[val_idx],mu,sd)
     final=base.build_model(args.window,len(features))
     final.fit(Xtr,rec.loc[tr,"actual_up"].to_numpy(np.int32),
         epochs=best_epoch,batch_size=args.batch_size,shuffle=False,verbose=0)
@@ -127,12 +131,55 @@ def run_variant(name, features, args, root):
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     p_tr=final.predict(Xtr,verbose=0).ravel()
     p_te=final.predict(Xte,verbose=0).ravel()
+    p_val_final=final.predict(Xval_final,verbose=0).ravel()
     train_out=base.add_preds(rec.loc[tr].reset_index(drop=True),p_tr,"train")
     test_out=base.add_preds(rec.loc[te].reset_index(drop=True),p_te,"test")
     train_out.to_csv(folder/"predictions_train.csv",index=False)
     val_out.to_csv(folder/"predictions_validation.csv",index=False)
     test_out.to_csv(folder/"predictions_test.csv",index=False)
+    val_refit_out=base.add_preds(rec.loc[val_idx].reset_index(drop=True),p_val_final,"validation_final_refit")
+    val_refit_out.to_csv(folder/"predictions_validation_final_refit.csv",index=False)
     pd.DataFrame(hist.history).to_csv(folder/"epoch_history.csv",index=False)
+
+    # Probability distribution by month and split. Train is in-sample; validation
+    # early-stop is held out from gradient updates; final-refit validation is in-sample.
+    prob_frames=[]
+    for split_name, records, probs in [
+        ("train_in_sample",rec.loc[tr].reset_index(drop=True),p_tr),
+        ("validation_early_stop",rec.loc[val_idx].reset_index(drop=True),p_val),
+        ("validation_final_refit_in_sample",rec.loc[val_idx].reset_index(drop=True),p_val_final),
+        ("test_held_out",rec.loc[te].reset_index(drop=True),p_te)]:
+        q=records[["date","actual_up"]].copy()
+        q["prob_up"]=probs
+        q["predicted_up"]=(probs>=.5).astype(int)
+        q["split"]=split_name
+        q["month"]=pd.to_datetime(q["date"]).dt.to_period("M").astype(str)
+        prob_frames.append(q)
+    monthly=pd.concat(prob_frames,ignore_index=True).groupby(["split","month"],as_index=False).agg(
+        samples=("prob_up","size"),actual_up_rate=("actual_up","mean"),
+        prob_mean=("prob_up","mean"),prob_std=("prob_up","std"),
+        prob_min=("prob_up","min"),prob_max=("prob_up","max"),
+        predicted_up_count=("predicted_up","sum"))
+    monthly.to_csv(folder/"probability_diagnostics_monthly.csv",index=False)
+
+    # Feature drift measured after applying the final scaler. Each split's unique
+    # source rows are used once (not repeated 30-day windows).
+    drift=[]
+    split_rows={
+        "train":train_rows,
+        "validation":np.unique(np.concatenate([np.arange(rec.loc[i,"start_row"],rec.loc[i,"end_row"]+1) for i in val_idx])),
+        "test":np.unique(np.concatenate([np.arange(rec.loc[i,"start_row"],rec.loc[i,"end_row"]+1) for i in te]))
+    }
+    for split_name,row_idx in split_rows.items():
+        z=(df.loc[row_idx,features].to_numpy(np.float64)-mu.astype(np.float64))/sd.astype(np.float64)
+        for j,feature in enumerate(features):
+            v=z[:,j]
+            drift.append({"split":split_name,"feature":feature,"rows":len(v),
+                "mean_z":float(np.mean(v)),"std_z":float(np.std(v)),
+                "min_z":float(np.min(v)),"max_z":float(np.max(v)),
+                "pct_abs_z_gt_2":float(np.mean(np.abs(v)>2)),
+                "pct_abs_z_gt_3":float(np.mean(np.abs(v)>3))})
+    pd.DataFrame(drift).to_csv(folder/"feature_drift_diagnostics.csv",index=False)
 
     result={
         "variant":name,"features":features,
@@ -143,6 +190,9 @@ def run_variant(name, features, args, root):
         "validation_probability_std":float(np.std(p_val)),
         "validation_probability_min":float(np.min(p_val)),
         "validation_probability_max":float(np.max(p_val)),
+        "validation_final_refit_probability_mean":float(np.mean(p_val_final)),
+        "validation_final_refit_probability_std":float(np.std(p_val_final)),
+        "validation_final_refit_predicted_up":int(np.sum(p_val_final>=.5)),
         "train_probability_mean":float(np.mean(p_tr)),
         "train_probability_std":float(np.std(p_tr)),
         "test_probability_mean":float(np.mean(p_te)),
