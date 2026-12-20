@@ -1,0 +1,64 @@
+name: Train TAIEX Daily CNN
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Random seed"
+        required: true
+        default: "42"
+      epochs:
+        description: "Maximum epochs"
+        required: true
+        default: "60"
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "tensorflow-cpu==2.16.2" "numpy<2" pandas scikit-learn
+
+      - name: Train CNN and save model
+        run: |
+          python src/cnn_taiex_daily_v2.py train \
+            --data TAIEX_1980-2026_daily.csv \
+            --output models/CNN_TAIEX_2000_2004_v2 \
+            --train-start 2000-01-01 \
+            --train-end 2004-12-31 \
+            --test-start 2005-01-01 \
+            --test-end 2005-12-31 \
+            --seed "${{ inputs.seed }}" \
+            --epochs "${{ inputs.epochs }}"
+
+      - name: Predict later history with the saved model
+        run: |
+          python src/cnn_taiex_daily_v2.py predict \
+            --data TAIEX_1980-2026_daily.csv \
+            --model-dir models/CNN_TAIEX_2000_2004_v2 \
+            --start 2006-01-01 \
+            --end 2026-12-31 \
+            --output models/CNN_TAIEX_2000_2004_v2/predictions_2006_2026.csv
+
+      - name: Commit trained model and experiment outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/CNN_TAIEX_2000_2004_v2
+          git commit -m "Add trained TAIEX daily CNN v2 experiment" || echo "No changes to commit"
+          git push
