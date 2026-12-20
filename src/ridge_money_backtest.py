@@ -149,14 +149,15 @@ def simulate(pred):
     trades=[]
     daily=[]
     signals=[]
-    first_close=float(pred.iloc[0].close_t)
     daily.append({"date":pred.iloc[0].signal_date,"cash":cash,"position_units":0.0,
                   "equity":cash,"event":"START"})
     for r in pred.itertuples(index=False):
         fill=np.nan
-        event="NO_FILL"
+        event="NO_ORDER"
         raw_signal=r.signal
+        order_active = (qty<=0 and raw_signal=="BUY_STOP") or (qty>0 and raw_signal=="SELL_STOP")
         if qty<=0 and raw_signal=="BUY_STOP":
+            event="NO_FILL"
             raw=buy_fill(r.next_open,r.next_high,r.predicted_one_price)
             if np.isfinite(raw):
                 exec_price=raw*(1+SLIPPAGE)
@@ -171,6 +172,7 @@ def simulate(pred):
                     fill=exec_price
                     event="BUY"
         elif qty>0 and raw_signal=="SELL_STOP":
+            event="NO_FILL"
             raw=sell_fill(r.next_open,r.next_low,r.predicted_one_price)
             if np.isfinite(raw):
                 exec_price=raw*(1-SLIPPAGE)
@@ -202,7 +204,7 @@ def simulate(pred):
             "signal":raw_signal,"one_price":r.predicted_one_price,
             "one_trend_slope":r.predicted_one_trend_slope,
             "next_open":r.next_open,"next_high":r.next_high,"next_low":r.next_low,
-            "fill_price":fill,"execution":event,"unfilled_signal":bool(raw_signal!="WAIT" and event=="NO_FILL")
+            "fill_price":fill,"execution":event,"order_active":bool(order_active),"unfilled_signal":bool(order_active and event=="NO_FILL")
         })
     # Liquidate any remaining long position at the final available close.
     if qty>0:
