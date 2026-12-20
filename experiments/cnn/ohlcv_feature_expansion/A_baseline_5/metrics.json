@@ -30,6 +30,29 @@
     "predicted_up_count": 711,
     "predicted_down_count": 551
   },
+  "validation": {
+    "samples": 189,
+    "positive_rate": 0.5026455026455027,
+    "accuracy": 0.5185185185185185,
+    "balanced_accuracy": 0.5184210526315789,
+    "precision": 0.5204081632653061,
+    "recall": 0.5368421052631579,
+    "roc_auc": 0.5358342665173572,
+    "brier_score": 0.24814173579216003,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        47,
+        47
+      ],
+      [
+        44,
+        51
+      ]
+    ],
+    "predicted_up_count": 98,
+    "predicted_down_count": 91
+  },
   "test": {
     "samples": 247,
     "positive_rate": 0.4939271255060729,
@@ -53,10 +76,14 @@
     "predicted_up_count": 247,
     "predicted_down_count": 0
   },
+  "validation_probability_mean": 0.49750271439552307,
+  "validation_probability_std": 0.03507542610168457,
+  "validation_probability_min": 0.41822680830955505,
+  "validation_probability_max": 0.55713951587677,
   "train_probability_mean": 0.5023363828659058,
-  "train_probability_std": 0.03657912090420723,
+  "train_probability_std": 0.03657912462949753,
   "test_probability_mean": 0.5739210844039917,
-  "test_probability_std": 0.008806372061371803,
+  "test_probability_std": 0.008806366473436356,
   "test_probability_min": 0.5501630902290344,
   "test_probability_max": 0.591658890247345,
   "selected_epochs": 26,
@@ -68,5 +95,5 @@
   "test_last_date": "2005-12-30",
   "later_samples": 5151,
   "later_probability_mean": 0.5569193363189697,
-  "later_probability_std": 0.0438726432621479
+  "later_probability_std": 0.04387262836098671
 }

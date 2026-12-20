@@ -38,6 +38,29 @@
     "predicted_up_count": 559,
     "predicted_down_count": 703
   },
+  "validation": {
+    "samples": 189,
+    "positive_rate": 0.5026455026455027,
+    "accuracy": 0.48677248677248675,
+    "balanced_accuracy": 0.48835386338185893,
+    "precision": 0.47368421052631576,
+    "recall": 0.18947368421052632,
+    "roc_auc": 0.5240761478163494,
+    "brier_score": 0.24946102499961853,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        74,
+        20
+      ],
+      [
+        77,
+        18
+      ]
+    ],
+    "predicted_up_count": 38,
+    "predicted_down_count": 151
+  },
   "test": {
     "samples": 247,
     "positive_rate": 0.4939271255060729,
@@ -46,7 +69,7 @@
     "precision": 0.4939271255060729,
     "recall": 1.0,
     "roc_auc": 0.4715409836065574,
-    "brier_score": 0.25095412135124207,
+    "brier_score": 0.2509540915489197,
     "threshold": 0.5,
     "confusion_matrix_actual_rows_predicted_columns": [
       [
@@ -61,12 +84,16 @@
     "predicted_up_count": 247,
     "predicted_down_count": 0
   },
+  "validation_probability_mean": 0.48225870728492737,
+  "validation_probability_std": 0.0251607745885849,
+  "validation_probability_min": 0.4118190407752991,
+  "validation_probability_max": 0.524121105670929,
   "train_probability_mean": 0.4893691837787628,
-  "train_probability_std": 0.03566119819879532,
-  "test_probability_mean": 0.5231646299362183,
-  "test_probability_std": 0.009013775736093521,
-  "test_probability_min": 0.5072287321090698,
-  "test_probability_max": 0.5420413613319397,
+  "train_probability_std": 0.03566120192408562,
+  "test_probability_mean": 0.523164689540863,
+  "test_probability_std": 0.009013781324028969,
+  "test_probability_min": 0.5072287917137146,
+  "test_probability_max": 0.5420414209365845,
   "selected_epochs": 11,
   "train_samples": 1262,
   "test_samples": 247,
@@ -76,5 +103,5 @@
   "test_last_date": "2005-12-30",
   "later_samples": 5151,
   "later_probability_mean": 0.5155405402183533,
-  "later_probability_std": 0.02342713065445423
+  "later_probability_std": 0.023427139967679977
 }
