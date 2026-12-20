@@ -70,6 +70,19 @@ FEATURES = [c for c in [
     "volume_change","volume_ma_ratio"
 ]]
 
+def slope_phase(current_slope, next_slope):
+    """Classify the next MA5-slope move relative to the current slope."""
+    if not np.isfinite(current_slope) or not np.isfinite(next_slope):
+        return "unknown"
+    if current_slope > 0:
+        return "up_accelerating" if next_slope > current_slope else (
+            "up_slowing" if next_slope < current_slope else "up_steady")
+    if current_slope < 0:
+        return "down_accelerating" if next_slope < current_slope else (
+            "down_slowing" if next_slope > current_slope else "down_steady")
+    return "flat_to_up" if next_slope > 0 else ("flat_to_down" if next_slope < 0 else "flat_steady")
+
+
 def build_sequences(X, y, lookback=20):
     xs, ys, idx = [], [], []
     for i in range(lookback - 1, len(X)):
@@ -218,6 +231,8 @@ def main():
                     "next_slope_direction_correct": bool(np.sign(predicted_next_slope) == np.sign(actual_next_slope)),
                     "slope_sign_reversal_actual": bool(np.sign(row["ma5_slope"]) != np.sign(actual_next_slope)),
                     "slope_sign_reversal_predicted": bool(np.sign(row["ma5_slope"]) != np.sign(predicted_next_slope)),
+                    "actual_slope_phase": slope_phase(row["ma5_slope"], actual_next_slope),
+                    "predicted_slope_phase": slope_phase(row["ma5_slope"], predicted_next_slope),
                 })
         print(f"Completed test year {year}: {len(predictions)} models", flush=True)
 
@@ -242,13 +257,44 @@ def main():
             predicted_reversal_rate=("slope_sign_reversal_predicted","mean")
         ).reset_index()
         yearly.to_csv(OUT / "five_day_slope_change_yearly.csv", index=False)
+        # Four interpretable slope phases, plus separate flat/steady edge cases.
+        phase_rows = result[
+            result["actual_slope_phase"].isin([
+                "up_accelerating", "up_slowing", "down_accelerating", "down_slowing"
+            ])
+        ]
+        phase_metrics = phase_rows.groupby("actual_slope_phase").agg(
+            n=("date", "count"),
+            predicted_phase_accuracy=("actual_slope_phase", lambda s: float(
+                (s.to_numpy() == phase_rows.loc[s.index, "predicted_slope_phase"].to_numpy()).mean()
+            )),
+            actual_reversal_rate=("slope_sign_reversal_actual", "mean"),
+            predicted_reversal_rate=("slope_sign_reversal_predicted", "mean"),
+        ).reset_index()
+        phase_metrics.to_csv(OUT / "five_day_slope_phase_metrics.csv", index=False)
+        phase_confusion = pd.crosstab(
+            phase_rows["actual_slope_phase"], phase_rows["predicted_slope_phase"],
+            rownames=["actual_phase"], colnames=["predicted_phase"], dropna=False
+        )
+        phase_confusion.to_csv(OUT / "five_day_slope_phase_confusion.csv")
+        # Explicit reversal detection quality, not merely overall slope-sign accuracy.
+        reversal_rows = result.groupby("model").apply(
+            lambda g: pd.Series({
+                "actual_reversals": int(g["slope_sign_reversal_actual"].sum()),
+                "predicted_reversals": int(g["slope_sign_reversal_predicted"].sum()),
+                "reversal_true_positive": int((g["slope_sign_reversal_actual"] & g["slope_sign_reversal_predicted"]).sum()),
+                "reversal_recall": float((g["slope_sign_reversal_actual"] & g["slope_sign_reversal_predicted"]).sum() / max(1, g["slope_sign_reversal_actual"].sum())),
+                "reversal_precision": float((g["slope_sign_reversal_actual"] & g["slope_sign_reversal_predicted"]).sum() / max(1, g["slope_sign_reversal_predicted"].sum())),
+            }), include_groups=False
+        ).reset_index()
+        reversal_rows.to_csv(OUT / "five_day_slope_reversal_metrics.csv", index=False)
         (OUT / "evaluation_notes.txt").write_text(
             "Target: next-session change in daily MA5 slope, scaled by current close.\\n"
             "Slope S_t = MA5_t - MA5_(t-1); target = S_(t+1) - S_t.\\n"
             "Slope_change_zero predicts no change in tomorrow's MA5 slope.\\n"
             "Close_persistence assumes tomorrow close equals today's close.\\n"
             "Training rows are excluded if their next-session target date falls in the test year.\\n"
-            "Final row without a realized next-session close is excluded.\\n",
+            "Final row without a realized next-session close is excluded.\\n"\n            "Four slope phases: up-accelerating, up-slowing, down-accelerating, down-slowing.\\n"\n            "Slope-sign reversal precision and recall are reported separately.\\n",
             encoding="utf-8"
         )
         print(summary.to_string(index=False), flush=True)
