@@ -31,7 +31,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "tensorflow-cpu==2.16.2" "numpy<2" pandas scikit-learn
+          python -m pip install "tensorflow-cpu==2.16.2" "numpy<2" "keras==3.3.3" pandas scikit-learn
+          python -c "import tensorflow as tf, keras, numpy as np; print('TensorFlow', tf.__version__); print('Keras', keras.__version__); print('NumPy', np.__version__)"
 
       - name: Train CNN and save model
         run: |
