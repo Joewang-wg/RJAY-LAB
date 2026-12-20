@@ -66,9 +66,9 @@
     "predicted_down_count": 0
   },
   "train_probability_mean": 0.48878541588783264,
-  "train_probability_std": 0.08604437112808228,
+  "train_probability_std": 0.08604440093040466,
   "test_probability_mean": 0.6132661700248718,
-  "test_probability_std": 0.03843935579061508,
+  "test_probability_std": 0.038439344614744186,
   "test_probability_min": 0.5165054798126221,
   "test_probability_max": 0.6821495294570923,
   "selected_epochs": 49,

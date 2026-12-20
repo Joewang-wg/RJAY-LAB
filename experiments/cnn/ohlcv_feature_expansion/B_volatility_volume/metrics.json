@@ -60,7 +60,7 @@
   "train_probability_mean": 0.5227269530296326,
   "train_probability_std": 0.06855657696723938,
   "test_probability_mean": 0.6482426524162292,
-  "test_probability_std": 0.04412670060992241,
+  "test_probability_std": 0.04412669688463211,
   "test_probability_min": 0.548931360244751,
   "test_probability_max": 0.7313438057899475,
   "selected_epochs": 29,

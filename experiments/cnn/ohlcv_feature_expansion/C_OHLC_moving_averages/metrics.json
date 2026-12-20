@@ -46,7 +46,7 @@
     "precision": 0.4939271255060729,
     "recall": 1.0,
     "roc_auc": 0.4715409836065574,
-    "brier_score": 0.2509540915489197,
+    "brier_score": 0.25095412135124207,
     "threshold": 0.5,
     "confusion_matrix_actual_rows_predicted_columns": [
       [
@@ -62,11 +62,11 @@
     "predicted_down_count": 0
   },
   "train_probability_mean": 0.4893691837787628,
-  "train_probability_std": 0.03566120192408562,
-  "test_probability_mean": 0.523164689540863,
-  "test_probability_std": 0.009013781324028969,
-  "test_probability_min": 0.5072287917137146,
-  "test_probability_max": 0.5420414209365845,
+  "train_probability_std": 0.03566119819879532,
+  "test_probability_mean": 0.5231646299362183,
+  "test_probability_std": 0.009013775736093521,
+  "test_probability_min": 0.5072287321090698,
+  "test_probability_max": 0.5420413613319397,
   "selected_epochs": 11,
   "train_samples": 1262,
   "test_samples": 247,
@@ -76,5 +76,5 @@
   "test_last_date": "2005-12-30",
   "later_samples": 5151,
   "later_probability_mean": 0.5155405402183533,
-  "later_probability_std": 0.023427139967679977
+  "later_probability_std": 0.02342713065445423
 }
