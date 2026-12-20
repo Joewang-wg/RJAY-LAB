@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Four controlled TAIEX CNN feature-set experiments with causal OHLCV features."""
 from __future__ import annotations
-import argparse, json, re
+import argparse, json
 from pathlib import Path
 import numpy as np
 import pandas as pd
