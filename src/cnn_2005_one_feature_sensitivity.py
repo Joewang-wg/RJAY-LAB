@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""One-feature-at-a-time distribution-restoration sensitivity test for saved CNNs."""
+"""One-feature-at-a-time distribution-restoration sensitivity test for saved CNNs.
+
+Diagnostic-only: no fitting, label edits, or model weight updates.
+"""
 from __future__ import annotations
 import json
 from pathlib import Path
