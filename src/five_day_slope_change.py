@@ -294,7 +294,9 @@ def main():
             "Slope_change_zero predicts no change in tomorrow's MA5 slope.\\n"
             "Close_persistence assumes tomorrow close equals today's close.\\n"
             "Training rows are excluded if their next-session target date falls in the test year.\\n"
-            "Final row without a realized next-session close is excluded.\\n"\n            "Four slope phases: up-accelerating, up-slowing, down-accelerating, down-slowing.\\n"\n            "Slope-sign reversal precision and recall are reported separately.\\n",
+            "Final row without a realized next-session close is excluded.\\n"
+            "Four slope phases: up-accelerating, up-slowing, down-accelerating, down-slowing.\\n"
+            "Slope-sign reversal precision and recall are reported separately.\\n",
             encoding="utf-8"
         )
         print(summary.to_string(index=False), flush=True)
