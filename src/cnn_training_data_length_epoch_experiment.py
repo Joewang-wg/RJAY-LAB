@@ -15,7 +15,6 @@ EPOCH_CHECKPOINTS = (60, 120)
 
 def run_one(df, variant, features, history_name, train_start, epoch_budget, args, out):
     base.FEATURES = list(base.FEATURES_DEFAULT if hasattr(base, "FEATURES_DEFAULT") else ["close_ret","open_gap","high_range","low_range","candle_body"])
-    work = df.copy()
     # Feature preparation uses the established causal feature engineering implementation.
     prepared = feat.prepare_data(args.data, features)
     base.FEATURES = list(features)
