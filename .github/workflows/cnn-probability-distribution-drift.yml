@@ -1,0 +1,45 @@
+name: CNN Prediction Probability Distribution Drift
+
+on:
+  push:
+    paths:
+      - ".github/workflows/cnn-probability-distribution-drift.yml"
+      - "src/cnn_probability_distribution_drift.py"
+      - "experiments/cnn/ohlcv_feature_expansion/**/predictions_train.csv"
+      - "experiments/cnn/ohlcv_feature_expansion/**/predictions_validation.csv"
+      - "experiments/cnn/ohlcv_feature_expansion/**/predictions_test.csv"
+
+permissions:
+  contents: write
+
+jobs:
+  probability-drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas scipy matplotlib
+      - name: Compare frozen prediction distributions
+        run: |
+          python src/cnn_probability_distribution_drift.py \
+            --models experiments/cnn/ohlcv_feature_expansion \
+            --output experiments/cnn/probability_distribution_drift
+      - name: Commit reports and charts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/cnn/probability_distribution_drift
+          if ! git diff --cached --quiet; then
+            git commit -m "Add CNN prediction probability distribution drift diagnostics"
+            git push
+          else
+            echo "No probability distribution output changes."
+          fi
