@@ -1,0 +1,53 @@
+name: CNN 2005 Combined Volatility Range Intervention
+
+on:
+  push:
+    paths:
+      - ".github/workflows/cnn-2005-combined-intervention.yml"
+      - "src/cnn_2005_combined_intervention.py"
+      - "src/cnn_taiex_ohlcv_experiment.py"
+      - "src/cnn_taiex_daily_v2.py"
+      - "data/raw/TAIEX_1980-2026_daily.csv"
+      - "experiments/cnn/ohlcv_feature_expansion/**/model.keras"
+      - "experiments/cnn/ohlcv_feature_expansion/**/scaler.json"
+      - "experiments/cnn/ohlcv_feature_expansion/**/predictions_test.csv"
+
+permissions:
+  contents: write
+
+jobs:
+  combined-intervention:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "tensorflow-cpu==2.16.2" "numpy<2" "keras==3.3.3" pandas scikit-learn
+      - name: Run combined intervention metrics
+        env:
+          TF_CPP_MIN_LOG_LEVEL: "2"
+        run: |
+          python src/cnn_2005_combined_intervention.py \
+            --data data/raw/TAIEX_1980-2026_daily.csv \
+            --models experiments/cnn/ohlcv_feature_expansion \
+            --output experiments/cnn/combined_intervention_2005 \
+            --train-start 2000-01-01 --train-end 2004-12-31 \
+            --test-start 2005-01-01 --test-end 2005-12-31 --window 30
+      - name: Commit diagnostic results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/cnn/combined_intervention_2005
+          if ! git diff --cached --quiet; then
+            git commit -m "Add CNN 2005 combined volatility range intervention"
+            git push
+          else
+            echo "No diagnostic output changes to commit."
+          fi
