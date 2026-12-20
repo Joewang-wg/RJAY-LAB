@@ -1,0 +1,26 @@
+{
+  "variant": "A_baseline_5",
+  "condition": "with_volatility",
+  "features": [
+    "close_ret",
+    "open_gap",
+    "high_range",
+    "low_range",
+    "candle_body"
+  ],
+  "seed": 42,
+  "window": 30,
+  "epochs_max": 60,
+  "selected_epochs": 26,
+  "batch_size": 64,
+  "validation_fraction": 0.15,
+  "patience": 8,
+  "train_start": "2000-01-01",
+  "train_end": "2004-12-31",
+  "test_start": "2005-01-01",
+  "test_end": "2005-12-31",
+  "train_samples": 1262,
+  "validation_samples": 189,
+  "test_samples": 247,
+  "tensorflow_version": "2.16.2"
+}

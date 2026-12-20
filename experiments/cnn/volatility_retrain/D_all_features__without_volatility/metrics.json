@@ -1,0 +1,98 @@
+{
+  "variant": "D_all_features",
+  "condition": "without_volatility",
+  "features": [
+    "close_ret",
+    "open_gap",
+    "candle_body",
+    "log_vol",
+    "vol_rel5",
+    "vol5_rel10",
+    "o_rel5",
+    "o5_rel10",
+    "h_rel5",
+    "h5_rel10",
+    "l_rel5",
+    "l5_rel10",
+    "c_rel5",
+    "c5_rel10"
+  ],
+  "feature_count": 14,
+  "train_samples": 1252,
+  "validation_samples": 188,
+  "test_samples": 247,
+  "selected_epochs": 13,
+  "train_metrics": {
+    "samples": 1252,
+    "positive_rate": 0.481629392971246,
+    "accuracy": 0.5519169329073482,
+    "balanced_accuracy": 0.5465213736147204,
+    "precision": 0.5477272727272727,
+    "recall": 0.3996683250414594,
+    "roc_auc": 0.5851405530130549,
+    "brier_score": 0.2457081824541092,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        450,
+        199
+      ],
+      [
+        362,
+        241
+      ]
+    ],
+    "predicted_up_count": 440,
+    "predicted_down_count": 812
+  },
+  "validation_metrics": {
+    "samples": 188,
+    "positive_rate": 0.5,
+    "accuracy": 0.5106382978723404,
+    "balanced_accuracy": 0.5106382978723404,
+    "precision": 0.5135135135135135,
+    "recall": 0.40425531914893614,
+    "roc_auc": 0.5136939791760977,
+    "brier_score": 0.24984091520309448,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        58,
+        36
+      ],
+      [
+        56,
+        38
+      ]
+    ],
+    "predicted_up_count": 74,
+    "predicted_down_count": 114
+  },
+  "test_metrics": {
+    "samples": 247,
+    "positive_rate": 0.4939271255060729,
+    "accuracy": 0.4493927125506073,
+    "balanced_accuracy": 0.4507868852459016,
+    "precision": 0.45394736842105265,
+    "recall": 0.5655737704918032,
+    "roc_auc": 0.4520655737704918,
+    "brier_score": 0.2507392466068268,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        42,
+        83
+      ],
+      [
+        53,
+        69
+      ]
+    ],
+    "predicted_up_count": 152,
+    "predicted_down_count": 95
+  },
+  "test_probability_mean": 0.5008674263954163,
+  "test_probability_std": 0.00735939247533679,
+  "test_probability_min": 0.4831905663013458,
+  "test_probability_max": 0.519108772277832
+}

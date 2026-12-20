@@ -1,0 +1,87 @@
+{
+  "variant": "A_baseline_5",
+  "condition": "without_volatility",
+  "features": [
+    "close_ret",
+    "open_gap",
+    "candle_body"
+  ],
+  "feature_count": 3,
+  "train_samples": 1262,
+  "validation_samples": 189,
+  "test_samples": 247,
+  "selected_epochs": 2,
+  "train_metrics": {
+    "samples": 1262,
+    "positive_rate": 0.48019017432646594,
+    "accuracy": 0.5206022187004754,
+    "balanced_accuracy": 0.5013281815986477,
+    "precision": 0.5294117647058824,
+    "recall": 0.01485148514851485,
+    "roc_auc": 0.5307418699186992,
+    "brier_score": 0.24934396147727966,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        648,
+        8
+      ],
+      [
+        597,
+        9
+      ]
+    ],
+    "predicted_up_count": 17,
+    "predicted_down_count": 1245
+  },
+  "validation_metrics": {
+    "samples": 189,
+    "positive_rate": 0.5026455026455027,
+    "accuracy": 0.4973544973544973,
+    "balanced_accuracy": 0.5,
+    "precision": 0.0,
+    "recall": 0.0,
+    "roc_auc": 0.5609182530795074,
+    "brier_score": 0.24978195130825043,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        94,
+        0
+      ],
+      [
+        95,
+        0
+      ]
+    ],
+    "predicted_up_count": 0,
+    "predicted_down_count": 189
+  },
+  "test_metrics": {
+    "samples": 247,
+    "positive_rate": 0.4939271255060729,
+    "accuracy": 0.5101214574898786,
+    "balanced_accuracy": 0.5040983606557377,
+    "precision": 1.0,
+    "recall": 0.00819672131147541,
+    "roc_auc": 0.48032786885245904,
+    "brier_score": 0.25003156065940857,
+    "threshold": 0.5,
+    "confusion_matrix_actual_rows_predicted_columns": [
+      [
+        125,
+        0
+      ],
+      [
+        121,
+        1
+      ]
+    ],
+    "predicted_up_count": 1,
+    "predicted_down_count": 246
+  },
+  "test_probability_mean": 0.4951666295528412,
+  "test_probability_std": 0.0021102603059262037,
+  "test_probability_min": 0.490455687046051,
+  "test_probability_max": 0.5000144243240356
+}
