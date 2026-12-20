@@ -15,7 +15,10 @@ VARIANTS = {
 }
 
 def prepare_data(path, features):
+    # Load base price features first; engineered volatility columns follow.
+    base.FEATURES = ["close_ret","open_gap","high_range","low_range","candle_body"]
     df = base.load_frame(path)
+    base.FEATURES = list(features)
     vol = df["close_ret"].rolling(30, min_periods=30).std()
     df["vol30"] = vol
     for col in ["close_ret","open_gap","high_range","low_range","candle_body"]:
