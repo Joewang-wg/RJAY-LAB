@@ -230,15 +230,21 @@ def simulate(pred):
         daily[-1]["event"]="FINAL_LIQUIDATION"
     return pd.DataFrame(daily),pd.DataFrame(trades),pd.DataFrame(signals)
 
-def buy_hold_benchmark(pred):
+def buy_hold_curve(pred):
     first=float(pred.iloc[0].close_t)
-    last=float(pred.iloc[-1].next_close)
     budget=INITIAL_CASH*ALLOCATION
     buy_px=first*(1+SLIPPAGE)
     units=budget/(buy_px*(1+BUY_COMMISSION))
+    rows=[{"date":pred.iloc[0].signal_date,"equity":INITIAL_CASH}]
+    for r in pred.itertuples(index=False):
+        marked=INITIAL_CASH-budget+units*float(r.next_close)
+        rows.append({"date":r.execution_date,"equity":marked})
+    # Mark the final portfolio after paying exit slippage, commission and tax.
+    last=float(pred.iloc[-1].next_close)
     sell_px=last*(1-SLIPPAGE)
     final_cash=INITIAL_CASH-budget+units*sell_px*(1-SELL_COMMISSION-SELL_TAX)
-    return final_cash
+    rows[-1]["equity"]=final_cash
+    return pd.DataFrame(rows), final_cash
 
 def max_drawdown(equity):
     s=pd.Series(equity,dtype=float)
@@ -250,27 +256,33 @@ def main():
     df=load_data()
     pred=walk_forward_predictions(df)
     curve,trades,signals=simulate(pred)
-    bh_final=buy_hold_benchmark(pred)
+    bh_curve,bh_final=buy_hold_curve(pred)
     strat_final=float(curve.iloc[-1].equity)
+    years=(pd.to_datetime(pred.iloc[-1].execution_date)-pd.to_datetime(pred.iloc[0].signal_date)).days/365.25
+    strat_cagr=((strat_final/INITIAL_CASH)**(1/years)-1)*100
+    bh_cagr=((bh_final/INITIAL_CASH)**(1/years)-1)*100
     n=len(trades)
     wins=int((trades.net_pnl>0).sum()) if n else 0
     summary=pd.DataFrame([
         {"strategy":"Ridge_one_price_one_trend","initial_capital":INITIAL_CASH,
          "final_equity":strat_final,"net_profit":strat_final-INITIAL_CASH,
          "return_pct":(strat_final/INITIAL_CASH-1)*100,
+         "cagr_pct":strat_cagr,
          "max_drawdown_pct":max_drawdown(curve.equity)*100,
          "closed_trades":n,"win_rate_pct":(wins/n*100 if n else 0),
          "unfilled_actionable_signals":int(signals.unfilled_signal.sum()) if len(signals) else 0},
         {"strategy":"Buy_and_hold_50pct","initial_capital":INITIAL_CASH,
          "final_equity":bh_final,"net_profit":bh_final-INITIAL_CASH,
          "return_pct":(bh_final/INITIAL_CASH-1)*100,
-         "max_drawdown_pct":np.nan,"closed_trades":1,"win_rate_pct":np.nan,
+         "cagr_pct":bh_cagr,
+         "max_drawdown_pct":max_drawdown(bh_curve.equity)*100,"closed_trades":1,"win_rate_pct":np.nan,
          "unfilled_actionable_signals":0}
     ])
     pred.to_csv(OUT/"ridge_daily_forecasts_and_orders.csv",index=False)
     signals.to_csv(OUT/"order_execution_log.csv",index=False)
     trades.to_csv(OUT/"closed_trades.csv",index=False)
     curve.to_csv(OUT/"equity_curve.csv",index=False)
+    bh_curve.to_csv(OUT/"buy_hold_equity_curve.csv",index=False)
     summary.to_csv(OUT/"performance_summary.csv",index=False)
     report=f"""# Ridge 一價一勢：交易獲利回測
 
