@@ -43,13 +43,17 @@ def load_frame(path):
 
 def make_windows(df,window):
     rows=df[FEATURES].to_numpy(np.float32); xs=[]; rec=[]
-    for end in range(window-1,len(df)-1):
+    for end in range(window-1,len(df)):
         block=rows[end-window+1:end+1]
-        if not np.isfinite(block).all() or not np.isfinite(df.loc[end,"target"]): continue
+        if not np.isfinite(block).all(): continue
+        target=df.loc[end,"target"]
+        next_close=df.loc[end,"next_close"]
         xs.append(block)
         rec.append({"date":df.loc[end,"Date"],"next_date":df.loc[end,"next_date"],
-            "close":float(df.loc[end,"Close"]),"next_close":float(df.loc[end,"next_close"]),
-            "actual_up":int(df.loc[end,"target"]),"end_row":end,"start_row":end-window+1})
+            "close":float(df.loc[end,"Close"]),
+            "next_close":float(next_close) if pd.notna(next_close) else np.nan,
+            "actual_up":int(target) if pd.notna(target) else np.nan,
+            "end_row":end,"start_row":end-window+1})
     if not xs: raise ValueError("No usable sequence windows.")
     return np.asarray(xs,np.float32),pd.DataFrame(rec)
 
@@ -106,8 +110,9 @@ def train(a):
     import tensorflow as tf
     set_seeds(a.seed)
     df=load_frame(a.data); X_all,rec=make_windows(df,a.window)
-    tr=np.flatnonzero(mask_dates(rec,a.train_start,a.train_end))
-    te=np.flatnonzero(mask_dates(rec,a.test_start,a.test_end))
+    known=rec["actual_up"].notna().to_numpy()
+    tr=np.flatnonzero(mask_dates(rec,a.train_start,a.train_end) & known)
+    te=np.flatnonzero(mask_dates(rec,a.test_start,a.test_end) & known)
     if len(tr)<100 or not len(te): raise ValueError(f"Insufficient samples: train={len(tr)}, test={len(te)}")
     if np.intersect1d(tr,te).size or rec.loc[tr,"date"].max()>=rec.loc[te,"date"].min():
         raise ValueError("Test period must follow and not overlap training period.")
