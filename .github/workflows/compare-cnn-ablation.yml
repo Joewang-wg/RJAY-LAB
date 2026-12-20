@@ -1,0 +1,58 @@
+name: TAIEX CNN Four-Variant Ablation
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Random seed"
+        required: true
+        default: "42"
+      epochs:
+        description: "Maximum epochs"
+        required: true
+        default: "60"
+  push:
+    paths:
+      - "src/cnn_taiex_ablation.py"
+      - ".github/workflows/compare-cnn-ablation.yml"
+      - "src/cnn_taiex_daily_v2.py"
+      - "data/raw/TAIEX_1980-2026_daily.csv"
+
+permissions:
+  contents: write
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "tensorflow-cpu==2.16.2" "numpy<2" "keras==3.3.3" pandas scikit-learn
+      - name: Run four controlled experiments
+        run: |
+          python src/cnn_taiex_ablation.py \
+            --data data/raw/TAIEX_1980-2026_daily.csv \
+            --output experiments/cnn/four_variant_ablation \
+            --train-start 2000-01-01 \
+            --train-end 2004-12-31 \
+            --test-start 2005-01-01 \
+            --test-end 2005-12-31 \
+            --later-start 2006-01-01 \
+            --later-end 2026-12-31 \
+            --seed "${{ inputs.seed || '42' }}" \
+            --epochs "${{ inputs.epochs || '60' }}"
+      - name: Commit experiment results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/cnn/four_variant_ablation
+          git commit -m "Add four-variant TAIEX CNN feature ablation results" || echo "No result changes"
+          git push
