@@ -1,0 +1,71 @@
+name: Temporary VNC Desktop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: temporary-vnc-desktop
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install desktop, VNC, noVNC and tunnel client
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xfce4 x11vnc xvfb novnc websockify curl
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
+            -o /tmp/cloudflared
+          sudo install -m 0755 /tmp/cloudflared /usr/local/bin/cloudflared
+
+      - name: Start temporary desktop and protected VNC
+        env:
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VNC_PASSWORD}" ]; then
+            echo "Missing repository secret: VNC_PASSWORD"
+            exit 1
+          fi
+          mkdir -p "$HOME/.vnc"
+          x11vnc -storepasswd "$VNC_PASSWORD" "$HOME/.vnc/passwd" >/dev/null
+          chmod 600 "$HOME/.vnc/passwd"
+          unset VNC_PASSWORD
+
+          Xvfb :1 -screen 0 1280x800x24 -ac >/tmp/xvfb.log 2>&1 &
+          export DISPLAY=:1
+          sleep 2
+          startxfce4 >/tmp/xfce.log 2>&1 &
+          x11vnc -display :1 -rfbauth "$HOME/.vnc/passwd" -localhost \
+            -forever -shared -rfbport 5900 >/tmp/x11vnc.log 2>&1 &
+          sleep 2
+          /usr/share/novnc/utils/novnc_proxy --vnc localhost:5900 --listen 6080 \
+            >/tmp/novnc.log 2>&1 &
+          sleep 2
+
+          cloudflared tunnel --url http://localhost:6080 --no-autoupdate \
+            >/tmp/cloudflared.log 2>&1 &
+          for i in $(seq 1 60); do
+            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cloudflared.log | head -n 1 || true)
+            if [ -n "$URL" ]; then
+              echo "VNC_WEB_URL=$URL/vnc.html"
+              echo "Open this URL on your iPad. Enter the VNC password stored in repository secret VNC_PASSWORD."
+              break
+            fi
+            sleep 2
+          done
+          if [ -z "${URL:-}" ]; then
+            echo "Could not establish the temporary tunnel."
+            tail -n 30 /tmp/cloudflared.log
+            exit 1
+          fi
+
+          echo "Temporary desktop is available for up to 25 minutes."
+          sleep 1500
