@@ -101,6 +101,11 @@ def run_variant(name, features, args, root):
         batch_size=args.batch_size,shuffle=False,callbacks=[stop],verbose=0)
     best_epoch=int(np.argmin(hist.history["val_loss"])+1)
 
+    # Save predictions from the early-stopping model on the untouched chronological
+    # validation tail. These labels were not used for gradient updates.
+    p_val=model.predict(Xval,verbose=0).ravel()
+    val_out=base.add_preds(rec.loc[val_idx].reset_index(drop=True),p_val,"validation")
+
     # Final scaler/model fit only on the training interval; test and later are untouched.
     base.set_seeds(args.seed)
     train_rows=np.unique(np.concatenate([
@@ -125,13 +130,19 @@ def run_variant(name, features, args, root):
     train_out=base.add_preds(rec.loc[tr].reset_index(drop=True),p_tr,"train")
     test_out=base.add_preds(rec.loc[te].reset_index(drop=True),p_te,"test")
     train_out.to_csv(folder/"predictions_train.csv",index=False)
+    val_out.to_csv(folder/"predictions_validation.csv",index=False)
     test_out.to_csv(folder/"predictions_test.csv",index=False)
     pd.DataFrame(hist.history).to_csv(folder/"epoch_history.csv",index=False)
 
     result={
         "variant":name,"features":features,
         "train":base.calc_metrics(rec.loc[tr,"actual_up"].to_numpy(np.int32),p_tr),
+        "validation":base.calc_metrics(yval,p_val),
         "test":base.calc_metrics(rec.loc[te,"actual_up"].to_numpy(np.int32),p_te),
+        "validation_probability_mean":float(np.mean(p_val)),
+        "validation_probability_std":float(np.std(p_val)),
+        "validation_probability_min":float(np.min(p_val)),
+        "validation_probability_max":float(np.max(p_val)),
         "train_probability_mean":float(np.mean(p_tr)),
         "train_probability_std":float(np.std(p_tr)),
         "test_probability_mean":float(np.mean(p_te)),
@@ -177,6 +188,15 @@ def main():
         summary.append({
             "variant":r["variant"],"feature_count":len(r["features"]),
             "features":";".join(r["features"]),"train_samples":r["train_samples"],
+            "validation_samples":r["validation"]["samples"],
+            "validation_actual_up_rate":r["validation"]["positive_rate"],
+            "validation_accuracy":r["validation"]["accuracy"],
+            "validation_balanced_accuracy":r["validation"]["balanced_accuracy"],
+            "validation_roc_auc":r["validation"]["roc_auc"],
+            "validation_brier":r["validation"]["brier_score"],
+            "validation_predicted_up":r["validation"]["predicted_up_count"],
+            "validation_prob_mean":r["validation_probability_mean"],
+            "validation_prob_std":r["validation_probability_std"],
             "test_samples":r["test_samples"],"test_actual_up_rate":m["positive_rate"],
             "test_accuracy":m["accuracy"],"test_balanced_accuracy":m["balanced_accuracy"],
             "test_roc_auc":m["roc_auc"],"test_brier":m["brier_score"],
