@@ -1,4 +1,4 @@
-name: TAIEX CNN OHLCV Feature Expansion
+name: TAIEX CNN OHLCV Feature Expansion (run)
 
 on:
   workflow_dispatch:
