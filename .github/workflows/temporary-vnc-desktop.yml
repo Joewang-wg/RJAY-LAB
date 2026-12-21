@@ -15,12 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Install desktop, VNC, noVNC and tunnel client
+      - name: Install desktop, Chinese fonts, VNC, noVNC and tunnel client
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
           sudo apt-get update
-          sudo apt-get install -y xfce4 x11vnc xvfb novnc websockify curl
+          sudo apt-get install -y xfce4 x11vnc xvfb novnc websockify curl fonts-noto-cjk fonts-noto-color-emoji
+          sudo fc-cache -f
           curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
             -o /tmp/cloudflared
           sudo install -m 0755 /tmp/cloudflared /usr/local/bin/cloudflared
